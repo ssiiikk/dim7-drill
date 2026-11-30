@@ -129,6 +129,8 @@
 <script>
 const CFG = __CFG__;
 const TWO = CFG.quizType === 'two';
+const THIRD = CFG.quizType === 'third';
+CFG.dir = CFG.dir || 'fwd';
 
 /* ---------- music data ---------- */
 const STD = {
@@ -180,6 +182,33 @@ function makeChord(pc) {
   return { pc, root: sp[0], name: sp[0] + '7', speak: sp[1] + ' seven', group: groupOf(pc), degs,
            b9: degs[3].name, degText: degs.map(x => `${x.name}(${x.deg})`).join(' ') };
 }
+/* ---------- major-3rd mode ---------- */
+function speakName(n) { return n.replace('♯', ' sharp').replace('♭', ' flat'); }
+function pickDir() { return CFG.dir === 'mix' ? (Math.random() < 0.5 ? 'fwd' : 'rev') : CFG.dir; }
+function ruleOf(root) {
+  if (root === 'G♭') return '예외: G♭ → B♭';
+  if (root === 'F♯') return '예외: F♯ → A♯';
+  if (root === 'C♯') return 'C♯ → E♯ (실제로는 F로 읽음)';
+  if (root.includes('♭')) return '♭ 루트 → 장3도는 자연음 (D♭–F, E♭–G, A♭–C, B♭–D)';
+  if ('CFG'.includes(root)) return 'C·F·G → 장3도도 자연음 (C–E, F–A, G–B)';
+  return '자연음 루트 → 장3도에 ♯ (D–F♯, E–G♯, A–C♯, B–D♯)';
+}
+function ringOf(pc) { return [pc, (pc + 4) % 12, (pc + 8) % 12, pc].map(p => STD[p][0]).join(' → '); }
+function shellOf(pc) {
+  const f6 = (pc - 4 + 12) % 12, f5 = (pc - 9 + 12) % 12;
+  return `6번줄 ${f6}프렛 루트 → 3번줄 ${f6 + 1}프렛 · 5번줄 ${f5}프렛 루트 → 2번줄 ${f5 + 2}프렛`;
+}
+function makeThird(pc, dir) {
+  let sp = STD[pc];
+  if (CFG.enharmonic && ALT[pc] && Math.random() < 0.5) sp = ALT[pc];
+  const tpc = (pc + 4) % 12;
+  const theo = spell(sp[0], pc, 2, 4);          // theoretical spelling (E♯ etc.)
+  const third = PRACTICAL[theo] || theo;         // what you'd read on a chart
+  const thirdLabel = third === theo ? third : `${third} (${theo})`;
+  return { pc, dir, root: sp[0], name: sp[0] + '7', speak: sp[1] + ' seven', tpc, third, thirdLabel,
+           ansPc: dir === 'fwd' ? tpc : pc, promptSpeak: dir === 'fwd' ? sp[1] + ' seven' : speakName(third) };
+}
+
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function buildDeck(pcs) {
@@ -195,7 +224,8 @@ function buildDeck(pcs) {
       prev = order[order.length - 1];
     }
   }
-  return order.map(makeChord);
+  return order.map(x => !THIRD ? makeChord(x)
+    : typeof x === 'object' ? makeThird(x.pc, x.dir) : makeThird(x, pickDir()));
 }
 
 /* ---------- state ---------- */
@@ -232,10 +262,11 @@ function show(id) { for (const s of ['start', 'quiz', 'result']) $(s).classList.
 function fmt(ms) { return (ms / 1000).toFixed(2) + '초'; }
 
 function initStart() {
-  $('startTitle').textContent = TWO ? '그룹 + 네 음 2단계 드릴' : '도미넌트 → dim7 그룹 판별';
+  $('startTitle').textContent = THIRD ? '장3도 찾기 드릴' : TWO ? '그룹 + 네 음 2단계 드릴' : '도미넌트 → dim7 그룹 판별';
   const n = CFG.mode === 'round' ? '12개 코드 한 바퀴' : CFG.count + '문제';
   let info = TWO ? `${n} · ① 그룹 ${CFG.target.toFixed(1)}초 → ② 네 음 ${CFG.target2.toFixed(1)}초 목표`
                  : `${n} · 목표 ${CFG.target.toFixed(1)}초 이내`;
+  if (THIRD) info += '<br>' + ({ fwd: '정방향: 코드를 보고 장3도를 고르세요', rev: '역방향: 음을 보고, 그 음을 장3도로 갖는 코드의 루트를 고르세요', mix: '정방향·역방향이 섞여 나옵니다' })[CFG.dir];
   if (TWO) info += '<br>② 단계: 12개 음 버튼에서 그 코드의 3 · 5 · ♭7 · ♭9 네 음을 순서 상관없이 고르세요';
   if (listenOnly) info += '<br>듣기 모드: 코드 이름을 음성으로만 들려줍니다 (① 답한 뒤 공개)';
   else if (voiceOn) info += '<br>코드 이름을 화면과 음성으로 함께 제시합니다';
@@ -244,6 +275,7 @@ function initStart() {
   $('startInfo').innerHTML = info;
   $('keyHint').innerHTML = '키보드: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> 또는 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> · 시작/다음 <kbd>Space</kbd>'
     + (TWO ? ' · ② 단계는 화면 버튼으로' : '');
+  if (THIRD) $('keyHint').innerHTML = '12개 음 버튼을 눌러 답하세요 · 시작/다음 <kbd>Space</kbd>';
   for (const g of ['A', 'B', 'C']) $('h' + g).textContent = CFG.showNotes ? GROUP_NOTES[g] : '';
   $('stepTags').classList.toggle('hidden', !TWO);
   buildNoteButtons();
@@ -282,6 +314,7 @@ function next() {
   clearTimeout(advanceTimer);
   $('nextRow').classList.add('hidden');
   if (idx >= deck.length) return finish();
+  if (THIRD) return nextThird();
   cur = { c: deck[idx] };
   const c = cur.c;
   $('prog').textContent = `${idx + 1} / ${deck.length}`;
@@ -348,6 +381,7 @@ function stepNotes() {
 }
 
 function toggleNote(pc, btn) {
+  if (phase === 'g3') return answerThird(pc);
   if (phase !== 'n') return;
   if (picked.has(pc)) { picked.delete(pc); btn.classList.remove('sel'); }
   else { picked.add(pc); btn.classList.add('sel'); }
@@ -385,6 +419,57 @@ function gradeNotes() {
   else $('nextRow').classList.remove('hidden');   // let the user study the mapping, then continue
 }
 
+/* ---------- major-3rd mode flow ---------- */
+function nextThird() {
+  cur = { c: deck[idx] };
+  const c = cur.c;
+  $('prog').textContent = `${idx + 1} / ${deck.length}`;
+  updateScore();
+  $('groupPanel').classList.add('hidden'); $('notePanel').classList.remove('hidden');
+  buildNoteButtons();
+  const ask = c.dir === 'fwd' ? '이 코드의 장3도는?' : '이 음을 장3도로 갖는 코드의 루트는?';
+  const shown = c.dir === 'fwd' ? c.name : c.third;
+  $('fb').className = 'fb idle'; $('fb').textContent = ask;
+  resetTimerUI();
+  const chordEl = $('chord');
+  phase = 'wait';
+  if (listenOnly) {
+    chordEl.className = 'chord listen'; chordEl.textContent = '듣는 중…';
+    speak(c.promptSpeak, () => { if (cur && cur.c === c && phase === 'wait') { chordEl.textContent = '?'; phase = 'g3'; startTimer(T1); } });
+  } else {
+    chordEl.className = 'chord'; chordEl.textContent = shown;
+    if (voiceOn) speak(c.promptSpeak);
+    requestAnimationFrame(() => { phase = 'g3'; startTimer(T1); });
+  }
+}
+
+function answerThird(pc) {
+  phase = 'wait';
+  const rt = stopTimer();
+  const c = cur.c;
+  const ok = pc === c.ansPc;
+  cur.gOk = ok; cur.gRt = rt; cur.gAns = pc;
+  $('notePanel').querySelectorAll('button').forEach(b => {
+    const p = +b.dataset.pc;
+    b.disabled = true;
+    if (p === c.ansPc) { b.classList.add(ok ? 'right' : 'missed'); b.innerHTML = `${c.dir === 'fwd' ? c.third : c.root}<small>${c.dir === 'fwd' ? '3' : '루트'}</small>`; }
+    else if (p === pc) b.classList.add('wrong');
+  });
+  $('timer').textContent = fmt(rt);
+  if (listenOnly) { $('chord').className = 'chord'; $('chord').textContent = c.dir === 'fwd' ? c.name : c.third; }
+  const head = c.dir === 'fwd' ? `${c.name} → 장3도 ${c.thirdLabel}` : `${c.third} = ${c.name}의 장3도`;
+  const detail = `<span class="deg">${head}</span>`
+    + `<span style="display:block;font-size:13px;margin-top:4px">규칙: ${ruleOf(c.root)}<br>장3도 고리: ${ringOf(c.pc)}<br>셸 보이싱: ${shellOf(c.pc)}</span>`;
+  const fb = $('fb');
+  const fast = rt <= T1;
+  if (ok && fast) { fb.className = 'fb ok'; fb.innerHTML = `정답 · ${fmt(rt)}<span class="deg">${head}</span>`; }
+  else if (ok) { fb.className = 'fb slow'; fb.innerHTML = `정답이지만 느림 · ${fmt(rt)}${detail}`; }
+  else { fb.className = 'fb bad'; fb.innerHTML = `오답 (${NOTE_BTNS[pc][1]}${NOTE_BTNS[pc][2] ? '/' + NOTE_BTNS[pc][2] : ''})${detail}`; }
+  results.push(cur); updateScore();
+  if (ok && fast) advanceTimer = setTimeout(() => { idx++; next(); }, 650);
+  else $('nextRow').classList.remove('hidden');
+}
+
 function updateScore() {
   const done = results.length;
   if (!TWO) { $('score').textContent = `정답 ${results.filter(r => r.gOk).length}`; return; }
@@ -399,8 +484,10 @@ function finish() {
   const total = results.length;
   const gOk = results.filter(r => r.gOk);
   const gAvg = gOk.length ? gOk.reduce((s, r) => s + r.gRt, 0) / gOk.length : 0;
-  let stats = `<div class="stat"><b>${gOk.length}/${total}</b><span>그룹 정답</span></div>`
-            + `<div class="stat"><b>${gOk.length ? fmt(gAvg) : '-'}</b><span>그룹 평균 (목표 ${CFG.target.toFixed(1)}초)</span></div>`;
+  const lab = THIRD ? '' : '그룹 ';
+  let stats = `<div class="stat"><b>${gOk.length}/${total}</b><span>${lab}정답</span></div>`
+            + `<div class="stat"><b>${gOk.length ? fmt(gAvg) : '-'}</b><span>${lab}평균 (목표 ${CFG.target.toFixed(1)}초)</span></div>`
+            + (THIRD ? `<div class="stat"><b>${results.filter(isPerfect).length}/${total}</b><span>목표 이내 정답</span></div>` : '');
   let avgAll = gAvg;
   if (TWO) {
     const nOk = results.filter(r => r.nOk);
@@ -417,7 +504,9 @@ function finish() {
   passEl.textContent = pass ? '통과! 모든 코드를 정답 + 목표 시간 안에 해결했습니다.'
     : `통과 기준: 모든 코드 정답 + 목표 시간 이내 (완벽 ${perfect}/${total})`;
 
-  $('rHead').innerHTML = TWO
+  $('rHead').innerHTML = THIRD
+    ? '<tr><th>문제</th><th>정답</th><th>내 답</th><th>시간</th><th></th></tr>'
+    : TWO
     ? '<tr><th>코드</th><th>그룹</th><th>①</th><th>네 음 (3 · 5 · ♭7 · ♭9)</th><th>②</th><th></th></tr>'
     : '<tr><th>코드</th><th>정답</th><th>내 답</th><th>시간</th><th>네 음</th><th></th></tr>';
   const score = r => (isPerfect(r) ? 0 : 1) * 1e6 + (r.gOk ? 0 : 5e5) + (TWO && !r.nOk ? 5e5 : 0) + r.gRt + (r.nRt || 0);
@@ -425,6 +514,12 @@ function finish() {
   const tg = (ok, rt, T) => !ok ? '<span class="tag t-bad">오답</span>' : rt > T ? '<span class="tag t-slow">느림</span>' : '<span class="tag t-ok">OK</span>';
   $('rRows').innerHTML = rows.map(r => {
     const c = r.c;
+    if (THIRD) {
+      const q = c.dir === 'fwd' ? `<b>${c.name}</b> → 3도` : `<b>${c.third}</b> ← 루트`;
+      const a = c.dir === 'fwd' ? c.third : c.root;
+      const mine = r.gOk ? a : NOTE_BTNS[r.gAns][1];
+      return `<tr><td>${q}</td><td>${a}</td><td>${mine}</td><td>${fmt(r.gRt)}</td><td>${tg(r.gOk, r.gRt, T1)}</td></tr>`;
+    }
     if (TWO) {
       return `<tr><td><b>${c.name}</b></td><td>${c.group}${r.gOk ? '' : ` <span style="color:var(--bad)">(${r.gAns})</span>`}</td>`
         + `<td>${fmt(r.gRt)} ${tg(r.gOk, r.gRt, T1)}</td><td>${c.degs.map(d => d.name).join(' ')}</td>`
@@ -433,13 +528,15 @@ function finish() {
     return `<tr><td><b>${c.name}</b></td><td>${c.group}</td><td>${r.gAns}</td><td>${fmt(r.gRt)}</td>`
       + `<td>${c.degs.map(d => d.name).join(' ')}</td><td>${tg(r.gOk, r.gRt, T1)}</td></tr>`;
   }).join('');
-  lastRetry = [...new Set(results.filter(r => !isPerfect(r)).map(r => r.c.pc))];
+  lastRetry = THIRD
+    ? results.filter(r => !isPerfect(r)).map(r => ({ pc: r.c.pc, dir: r.c.dir }))
+    : [...new Set(results.filter(r => !isPerfect(r)).map(r => r.c.pc))];
   $('retryBtn').classList.toggle('hidden', lastRetry.length === 0);
   saveBest(perfect, total, avgAll);
 }
 
 /* ---------- best record (per settings) ---------- */
-function bestKey() { return `${TWO ? '2단계' : '그룹'}·${CFG.mode === 'round' ? '12코드' : CFG.count + '문제'}${listenOnly ? '·듣기' : ''}`; }
+function bestKey() { return `${THIRD ? '3도(' + CFG.dir + ')' : TWO ? '2단계' : '그룹'}·${CFG.mode === 'round' ? '12코드' : CFG.count + '문제'}${listenOnly ? '·듣기' : ''}`; }
 function loadBest() {
   try { const all = JSON.parse(localStorage.getItem('dim7drill_best') || '{}'); const b = all[bestKey()]; return b ? { ...b, key: bestKey() } : null; }
   catch (e) { return null; }

@@ -18,12 +18,26 @@ HTML_TEMPLATE = (Path(__file__).parent / "drill.html").read_text(encoding="utf-8
 # ---------------- sidebar: settings ----------------
 st.sidebar.header("설정")
 
+QUIZ_TYPES = {
+    "장3도 찾기 (0단계)": "third",
+    "그룹 + 네 음 (2단계)": "two",
+    "그룹만 (빠른 판별)": "group",
+}
 quiz_label = st.sidebar.radio(
     "연습 종류",
-    ["그룹 + 네 음 (2단계)", "그룹만 (빠른 판별)"],
-    help="2단계: ① 그룹(A/B/C)을 고른 뒤 ② 그 코드의 3·5·♭7·♭9 네 음을 12개 음 버튼에서 고릅니다.",
+    list(QUIZ_TYPES),
+    help="장3도 찾기: 코드의 장3도(단3도 사슬의 출발점)를 고릅니다. "
+         "2단계: ① 그룹(A/B/C)을 고른 뒤 ② 그 코드의 3·5·♭7·♭9 네 음을 고릅니다.",
 )
-quiz_type = "two" if quiz_label.startswith("그룹 + 네 음") else "group"
+quiz_type = QUIZ_TYPES[quiz_label]
+
+direction = "fwd"
+if quiz_type == "third":
+    DIRS = {"정방향 (코드 → 장3도)": "fwd", "역방향 (장3도 → 코드)": "rev", "섞기": "mix"}
+    direction = DIRS[st.sidebar.radio(
+        "방향", list(DIRS),
+        help="역방향: 'B를 장3도로 갖는 코드는?'처럼 거꾸로 묻습니다. 양방향으로 연습하면 더 단단히 외워집니다.",
+    )]
 
 mode_label = st.sidebar.radio(
     "문제 방식",
@@ -37,7 +51,7 @@ if mode == "count":
 
 target = st.sidebar.slider(
     "목표 반응 시간 (초)", min_value=0.5, max_value=3.0, value=1.0, step=0.1,
-    help="① 그룹 판별 목표 시간. 처음엔 2.0초로 시작해서 1.0초까지 줄여 보세요.",
+    help="장3도 찾기 / ① 그룹 판별의 목표 시간. 처음엔 2.0초로 시작해서 1.0초까지 줄여 보세요.",
 )
 target2 = 4.0
 if quiz_type == "two":
@@ -58,6 +72,7 @@ show_notes = st.sidebar.checkbox("그룹 버튼에 dim7 음 표시 (힌트)", va
 
 cfg = {
     "quizType": quiz_type,
+    "dir": direction,
     "mode": mode,
     "count": count,
     "target": target,
@@ -70,12 +85,28 @@ cfg = {
 
 # ---------------- main ----------------
 st.title("🎸 dim7 그룹 판별 드릴")
-st.caption("도미넌트 코드를 보고(또는 듣고) ① dim7 그룹(A/B/C)을 고르고 ② 그 코드의 단3도 패턴 네 음(3·5·♭7·♭9)을 고르는 연습")
+st.caption("장3도 찾기 → dim7 그룹 판별 → 단3도 패턴 네 음(3·5·♭7·♭9)까지, 도미넌트 단3도 패턴을 단계별로 연습")
 
 components.html(HTML_TEMPLATE.replace("__CFG__", json.dumps(cfg)), height=700, scrolling=False)
 
 st.info("시작 버튼을 누른 뒤 키보드 A·B·C(또는 1·2·3)로 답할 수 있습니다. "
         "키보드가 반응하지 않으면 연습 화면을 한 번 클릭해 주세요.", icon="⌨️")
+
+with st.expander("장3도 찾는 요령", expanded=False):
+    st.markdown(
+        """
+| 루트 | 장3도 | 규칙 |
+|---|---|---|
+| **C, F, G** | E, A, B | 자연음 그대로 |
+| **D, E, A, B** | F♯, G♯, C♯, D♯ | 자연음 루트 → 위는 ♯ |
+| **D♭, E♭, A♭, B♭** | F, G, C, D | ♭ 루트 → 위는 자연음 |
+| G♭ (F♯) | B♭ (A♯) | 예외 |
+
+- **장3도 고리:** C→E→A♭ · D♭→F→A · D→F♯→B♭ · E♭→G→B (각 고리 안에서 다음 음이 장3도)
+- **셸 보이싱:** 6번줄 루트 → 3번줄 루트+1프렛 / 5번줄 루트 → 2번줄 루트+2프렛
+- 찾은 장3도에서 3프렛씩 올라가면 단3도 패턴(3 → 5 → ♭7 → ♭9)이 이어집니다.
+"""
+    )
 
 with st.expander("그룹 표와 원리 보기", expanded=False):
     st.markdown(
