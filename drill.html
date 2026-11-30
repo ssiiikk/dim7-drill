@@ -13,13 +13,16 @@
   body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
          color: var(--fg); background: transparent; }
   .card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-  .top { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
-  .chord { text-align: center; font-size: 76px; font-weight: 700; letter-spacing: -1px; line-height: 1.15;
-           padding: 18px 0 10px; min-height: 120px; }
-  .chord.listen { font-size: 28px; font-weight: 500; color: var(--muted); padding-top: 42px; }
+  .top { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .step { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 9px; background: var(--soft); color: var(--muted); margin-left: 6px; }
+  .step.on { background: var(--teal-bg); color: var(--teal); }
+  .chord { text-align: center; font-size: 72px; font-weight: 700; letter-spacing: -1px; line-height: 1.15;
+           padding: 12px 0 6px; min-height: 104px; }
+  .chord.small { font-size: 40px; min-height: 64px; padding: 4px 0 2px; }
+  .chord.listen { font-size: 28px; font-weight: 500; color: var(--muted); padding-top: 36px; }
   .timer { text-align: center; font-variant-numeric: tabular-nums; font-size: 15px; color: var(--muted); height: 22px; }
-  .bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin: 6px 0 16px; }
-  .bar > div { height: 100%; width: 0%; background: var(--teal); transition: none; }
+  .bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin: 6px 0 14px; }
+  .bar > div { height: 100%; width: 0%; background: var(--teal); }
   .btns { display: flex; gap: 10px; }
   .btns button { flex: 1; border-radius: 12px; border: 2px solid; padding: 14px 6px 12px; cursor: pointer;
                  font-size: 28px; font-weight: 700; line-height: 1.1; font-family: inherit; }
@@ -29,31 +32,44 @@
   .gC { color: var(--coral); background: var(--coral-bg); border-color: var(--coral); }
   .btns button:disabled { opacity: .45; cursor: default; }
   .btns button.pick { outline: 3px solid var(--fg); outline-offset: 2px; opacity: 1; }
-  .fb { margin-top: 14px; border-radius: 10px; padding: 10px 14px; font-size: 15px; min-height: 46px; line-height: 1.5; }
+  .notes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .notes button { border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 10px;
+                  padding: 12px 2px; font-size: 19px; font-weight: 700; cursor: pointer; font-family: inherit; line-height: 1.1; }
+  .notes button small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); min-height: 13px; margin-top: 2px; }
+  .notes button.sel { background: #2c2c2a; color: #fff; border-color: #2c2c2a; }
+  .notes button.sel small { color: #d3d1c7; }
+  .notes button.right { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .notes button.wrong { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+  .notes button.missed { background: var(--bg); color: var(--ok); border: 2px dashed var(--ok); }
+  .notes button.right small, .notes button.wrong small, .notes button.missed small { color: inherit; }
+  .notes button:disabled { cursor: default; }
+  .fb { margin-top: 12px; border-radius: 10px; padding: 10px 14px; font-size: 15px; min-height: 46px; line-height: 1.5; }
   .fb.ok { background: var(--ok-bg); color: var(--ok); }
   .fb.slow { background: var(--slow-bg); color: var(--slow); }
   .fb.bad { background: var(--bad-bg); color: var(--bad); }
   .fb.idle { background: var(--soft); color: var(--muted); }
+  .fb .deg { display: block; font-weight: 700; margin-top: 2px; color: var(--fg); }
   .center { text-align: center; }
   .primary { background: var(--teal); color: #fff; border: 0; border-radius: 10px; padding: 12px 22px;
              font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
   .secondary { background: var(--bg); color: var(--teal); border: 1.5px solid var(--teal); border-radius: 10px;
                padding: 11px 18px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
-  .stats { display: flex; gap: 10px; margin: 12px 0; }
-  .stat { flex: 1; background: var(--soft); border-radius: 10px; padding: 10px; text-align: center; }
-  .stat b { display: block; font-size: 24px; }
+  .stats { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 120px; background: var(--soft); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 22px; }
   .stat span { font-size: 12px; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
   th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  .tag { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .t-ok { background: var(--ok-bg); color: var(--ok); }
   .t-slow { background: var(--slow-bg); color: var(--slow); }
   .t-bad { background: var(--bad-bg); color: var(--bad); }
   .pass { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-weight: 600; text-align: center; }
   .hint { font-size: 13px; color: var(--muted); margin-top: 10px; text-align: center; }
-  .hidden { display: none; }
-  .scroll { max-height: 250px; overflow-y: auto; }
+  .hidden { display: none !important; }
+  .scroll { max-height: 260px; overflow-y: auto; }
+  .nextrow { text-align: center; margin-top: 10px; }
   kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; background: var(--soft); }
 </style>
 </head>
@@ -62,39 +78,43 @@
 
   <!-- start screen -->
   <div id="start" class="center">
-    <div style="font-size:20px;font-weight:700;margin:6px 0 6px">도미넌트 → dim7 그룹 판별</div>
+    <div id="startTitle" style="font-size:20px;font-weight:700;margin:6px 0 6px"></div>
     <div id="startInfo" style="color:var(--muted);font-size:14px;line-height:1.6"></div>
     <div style="margin:18px 0 6px"><button class="primary" id="startBtn">시작하기</button></div>
-    <div class="hint">키보드: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> 또는 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> · 시작/다시 <kbd>Space</kbd></div>
+    <div id="keyHint" class="hint"></div>
     <div id="bestLine" class="hint"></div>
   </div>
 
   <!-- quiz screen -->
   <div id="quiz" class="hidden">
-    <div class="top"><span id="prog">1 / 12</span><span id="score">정답 0</span></div>
+    <div class="top">
+      <span id="prog">1 / 12</span>
+      <span><span id="score">정답 0</span><span id="stepTags"><span id="tag1" class="step on">① 그룹</span><span id="tag2" class="step">② 네 음</span></span></span>
+    </div>
     <div id="chord" class="chord">G7</div>
     <div id="timer" class="timer">0.00초</div>
     <div class="bar"><div id="barFill"></div></div>
-    <div class="btns">
+
+    <div id="groupPanel" class="btns">
       <button class="gA" data-g="A">A<small id="hA"></small></button>
       <button class="gB" data-g="B">B<small id="hB"></small></button>
       <button class="gC" data-g="C">C<small id="hC"></small></button>
     </div>
-    <div id="fb" class="fb idle">코드 이름을 보고 그룹을 고르세요.</div>
+
+    <div id="notePanel" class="notes hidden"></div>
+
+    <div id="fb" class="fb idle">그룹을 고르세요.</div>
+    <div id="nextRow" class="nextrow hidden"><button class="primary" id="nextBtn">다음 (Space)</button></div>
   </div>
 
   <!-- result screen -->
   <div id="result" class="hidden">
     <div style="font-size:20px;font-weight:700">결과</div>
-    <div class="stats">
-      <div class="stat"><b id="rAcc">-</b><span>정답</span></div>
-      <div class="stat"><b id="rAvg">-</b><span>평균 반응(정답)</span></div>
-      <div class="stat"><b id="rFast">-</b><span id="rFastLabel">목표 이내</span></div>
-    </div>
+    <div class="stats" id="statsBox"></div>
     <div id="rPass" class="pass"></div>
     <div class="scroll">
       <table>
-        <thead><tr><th>코드</th><th>정답</th><th>내 답</th><th>시간</th><th></th></tr></thead>
+        <thead id="rHead"></thead>
         <tbody id="rRows"></tbody>
       </table>
     </div>
@@ -108,27 +128,57 @@
 
 <script>
 const CFG = __CFG__;
+const TWO = CFG.quizType === 'two';
 
 /* ---------- music data ---------- */
-// pitch class -> standard jazz spelling (display, speech)
 const STD = {
   0: ['C', 'C'], 1: ['D♭', 'D flat'], 2: ['D', 'D'], 3: ['E♭', 'E flat'], 4: ['E', 'E'], 5: ['F', 'F'],
   6: ['F♯', 'F sharp'], 7: ['G', 'G'], 8: ['A♭', 'A flat'], 9: ['A', 'A'], 10: ['B♭', 'B flat'], 11: ['B', 'B']
 };
-// enharmonic alternatives
-const ALT = { 1: ['C♯', 'C sharp'], 3: ['D♯', 'D sharp'], 6: ['G♭', 'G flat'], 8: ['G♯', 'G sharp'], 10: ['A♯', 'A sharp'] };
-const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+// enharmonic spellings that actually appear on jazz charts
+const ALT = { 1: ['C♯', 'C sharp'], 6: ['G♭', 'G flat'] };
 const GROUP_NOTES = { A: 'B D F A♭', B: 'C E♭ G♭ A', C: 'C♯ E G B♭' };
-const GROUP_CHORDS = { A: 'G7 · B♭7 · D♭7 · E7', B: 'A♭7 · B7 · D7 · F7', C: 'A7 · C7 · E♭7 · F♯7' };
+const GROUP_PCS = { A: [11, 2, 5, 8], B: [0, 3, 6, 9], C: [1, 4, 7, 10] };
+// note buttons for step 2 (pitch class, main label, alt label)
+const NOTE_BTNS = [
+  [0, 'C', ''], [1, 'C♯', 'D♭'], [2, 'D', ''], [3, 'E♭', 'D♯'], [4, 'E', ''], [5, 'F', ''],
+  [6, 'F♯', 'G♭'], [7, 'G', ''], [8, 'A♭', 'G♯'], [9, 'A', ''], [10, 'B♭', 'A♯'], [11, 'B', '']
+];
 
-// group of a dominant = group containing its ♭9 (root + 1 semitone)
-// group A = {B D F A♭} = pcs ≡ 2 (mod 3), B = {C E♭ G♭ A} ≡ 0, C = {C♯ E G B♭} ≡ 1
+// group = the dim7 containing the ♭9 (root + 1 semitone)
+// A = {B D F A♭} ≡ 2 (mod 3), B = {C E♭ G♭ A} ≡ 0, C = {C♯ E G B♭} ≡ 1
 function groupOf(pc) { return { 2: 'A', 0: 'B', 1: 'C' }[(pc + 1) % 3]; }
 
+// spell a chord degree from the root name (letter arithmetic), simplifying double accidentals
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NAT = [0, 2, 4, 5, 7, 9, 11];
+function spell(rootName, rootPc, letterSteps, semis) {
+  const li = LETTERS.indexOf(rootName[0]);
+  const l = (li + letterSteps) % 7;
+  const target = (rootPc + semis) % 12;
+  let d = ((target - NAT[l]) % 12 + 12) % 12; if (d > 6) d -= 12;
+  if (d === 0) return LETTERS[l];
+  if (d === 1) return LETTERS[l] + '♯';
+  if (d === -1) return LETTERS[l] + '♭';
+  return STD[target][0]; // double accidental → plain enharmonic name
+}
+// practical (chart-style) spelling: E♯ B♯ F♭ C♭ are shown as F C E B
+const PRACTICAL = { 'E♯': 'F', 'B♯': 'C', 'F♭': 'E', 'C♭': 'B' };
+function spellP(...a) { const n = spell(...a); return PRACTICAL[n] || n; }
+function degreesOf(root, pc) {
+  return [
+    { pc: (pc + 4) % 12, name: spellP(root, pc, 2, 4), deg: '3' },
+    { pc: (pc + 7) % 12, name: spellP(root, pc, 4, 7), deg: '5' },
+    { pc: (pc + 10) % 12, name: spellP(root, pc, 6, 10), deg: '♭7' },
+    { pc: (pc + 1) % 12, name: spellP(root, pc, 1, 1), deg: '♭9' },
+  ];
+}
 function makeChord(pc) {
   let sp = STD[pc];
   if (CFG.enharmonic && ALT[pc] && Math.random() < 0.5) sp = ALT[pc];
-  return { pc, name: sp[0] + '7', speak: sp[1] + ' seven', group: groupOf(pc), b9: FLAT[(pc + 1) % 12] };
+  const degs = degreesOf(sp[0], pc);
+  return { pc, root: sp[0], name: sp[0] + '7', speak: sp[1] + ' seven', group: groupOf(pc), degs,
+           b9: degs[3].name, degText: degs.map(x => `${x.name}(${x.deg})`).join(' ') };
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -138,7 +188,6 @@ function buildDeck(pcs) {
   else if (CFG.mode === 'round') order = shuffle([...Array(12).keys()]);
   else {
     order = []; let prev = -1;
-    // balanced: cycle through shuffled 12s, avoid immediate repeats
     while (order.length < CFG.count) {
       const blk = shuffle([...Array(12).keys()]);
       if (blk[0] === prev) blk.push(blk.shift());
@@ -151,8 +200,10 @@ function buildDeck(pcs) {
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-const TARGET = CFG.target * 1000;
-let deck = [], idx = 0, results = [], t0 = 0, locked = true, raf = 0, timerOn = false, lastRetry = [];
+const T1 = CFG.target * 1000, T2 = CFG.target2 * 1000;
+let deck = [], idx = 0, results = [], cur = null, t0 = 0, raf = 0, timerOn = false, curTarget = T1;
+let phase = 'idle';   // 'g' = choosing group, 'n' = choosing notes, 'wait' = feedback / waiting
+let picked = new Set(), lastRetry = [], retryRound = false, advanceTimer = 0;
 
 const canSpeak = 'speechSynthesis' in window;
 const voiceOn = CFG.voice && canSpeak;
@@ -164,7 +215,6 @@ function pickVoice() {
   enVoice = vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
 }
 if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-
 function speak(text, onend) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -173,24 +223,38 @@ function speak(text, onend) {
   let done = false;
   const fin = () => { if (!done) { done = true; onend && onend(); } };
   u.onend = fin; u.onerror = fin;
-  setTimeout(fin, 2500); // safety: never block the drill if onend doesn't fire
+  setTimeout(fin, 2500);
   speechSynthesis.speak(u);
 }
 
 /* ---------- screens ---------- */
 function show(id) { for (const s of ['start', 'quiz', 'result']) $(s).classList.toggle('hidden', s !== id); }
+function fmt(ms) { return (ms / 1000).toFixed(2) + '초'; }
 
 function initStart() {
+  $('startTitle').textContent = TWO ? '그룹 + 네 음 2단계 드릴' : '도미넌트 → dim7 그룹 판별';
   const n = CFG.mode === 'round' ? '12개 코드 한 바퀴' : CFG.count + '문제';
-  let info = `${n} · 목표 ${CFG.target.toFixed(1)}초 이내`;
-  if (listenOnly) info += '<br>듣기 모드: 코드 이름을 음성으로만 들려줍니다 (답한 뒤 공개)';
+  let info = TWO ? `${n} · ① 그룹 ${CFG.target.toFixed(1)}초 → ② 네 음 ${CFG.target2.toFixed(1)}초 목표`
+                 : `${n} · 목표 ${CFG.target.toFixed(1)}초 이내`;
+  if (TWO) info += '<br>② 단계: 12개 음 버튼에서 그 코드의 3 · 5 · ♭7 · ♭9 네 음을 순서 상관없이 고르세요';
+  if (listenOnly) info += '<br>듣기 모드: 코드 이름을 음성으로만 들려줍니다 (① 답한 뒤 공개)';
   else if (voiceOn) info += '<br>코드 이름을 화면과 음성으로 함께 제시합니다';
   if (CFG.voice && !canSpeak) info += '<br><span style="color:var(--bad)">이 브라우저는 음성 출력을 지원하지 않아 화면으로만 제시합니다</span>';
-  if (CFG.enharmonic) info += '<br>이명동음 표기(C♯7, G♭7 등)가 섞여 나옵니다';
+  if (CFG.enharmonic) info += '<br>이명동음 표기(C♯7, G♭7)가 섞여 나옵니다';
   $('startInfo').innerHTML = info;
+  $('keyHint').innerHTML = '키보드: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> 또는 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> · 시작/다음 <kbd>Space</kbd>'
+    + (TWO ? ' · ② 단계는 화면 버튼으로' : '');
   for (const g of ['A', 'B', 'C']) $('h' + g).textContent = CFG.showNotes ? GROUP_NOTES[g] : '';
+  $('stepTags').classList.toggle('hidden', !TWO);
+  buildNoteButtons();
   const best = loadBest();
-  $('bestLine').textContent = best ? `최고 기록(${best.key}): 정답 ${best.correct}/${best.total}, 평균 ${(best.avg / 1000).toFixed(2)}초` : '';
+  $('bestLine').textContent = best ? `최고 기록(${best.key}): 완벽 ${best.correct}/${best.total}, 평균 ${(best.avg / 1000).toFixed(2)}초` : '';
+}
+
+function buildNoteButtons() {
+  $('notePanel').innerHTML = NOTE_BTNS.map(([pc, a, b]) =>
+    `<button data-pc="${pc}">${a}<small>${b}</small></button>`).join('');
+  $('notePanel').querySelectorAll('button').forEach(btn => btn.onclick = () => toggleNote(+btn.dataset.pc, btn));
 }
 
 function start(pcs) {
@@ -199,92 +263,183 @@ function start(pcs) {
   next();
 }
 
-function next() {
-  if (idx >= deck.length) return finish();
-  const c = deck[idx];
-  $('prog').textContent = `${idx + 1} / ${deck.length}`;
-  $('score').textContent = `정답 ${results.filter(r => r.ok).length}`;
-  document.querySelectorAll('.btns button').forEach(b => { b.disabled = false; b.classList.remove('pick'); });
-  $('fb').className = 'fb idle';
-  $('fb').textContent = listenOnly ? '듣고 그룹을 고르세요.' : '그룹을 고르세요.';
-  $('timer').textContent = '0.00초';
-  $('barFill').style.width = '0%';
-  const chordEl = $('chord');
-  if (listenOnly) {
-    chordEl.className = 'chord listen'; chordEl.textContent = '듣는 중…';
-    locked = true;
-    speak(c.speak, () => { if (deck[idx] === c) { chordEl.textContent = '?'; begin(); } });
-  } else {
-    chordEl.className = 'chord'; chordEl.textContent = c.name;
-    if (voiceOn) speak(c.speak);
-    requestAnimationFrame(() => begin());
-  }
-}
-
-function begin() { t0 = performance.now(); locked = false; timerOn = true; tick(); }
-
+/* ---------- timer ---------- */
+function startTimer(target) { curTarget = target; t0 = performance.now(); timerOn = true; tick(); }
+function stopTimer() { timerOn = false; cancelAnimationFrame(raf); return performance.now() - t0; }
 function tick() {
   if (!timerOn) return;
   const el = performance.now() - t0;
-  $('timer').textContent = (el / 1000).toFixed(2) + '초';
-  const pct = Math.min(100, el / TARGET * 100);
+  $('timer').textContent = fmt(el);
   const bar = $('barFill');
-  bar.style.width = pct + '%';
-  bar.style.background = el > TARGET ? 'var(--slow)' : 'var(--teal)';
+  bar.style.width = Math.min(100, el / curTarget * 100) + '%';
+  bar.style.background = el > curTarget ? 'var(--slow)' : 'var(--teal)';
   raf = requestAnimationFrame(tick);
 }
+function resetTimerUI() { $('timer').textContent = '0.00초'; $('barFill').style.width = '0%'; }
 
-function answer(g) {
-  if (locked) return;
-  locked = true; timerOn = false; cancelAnimationFrame(raf);
-  const rt = performance.now() - t0;
-  const c = deck[idx];
-  const ok = g === c.group;
-  const fast = rt <= TARGET;
-  results.push({ c, ans: g, ok, rt });
-  document.querySelectorAll('.btns button').forEach(b => {
-    b.disabled = true;
-    if (b.dataset.g === g) b.classList.add('pick');
-  });
-  $('timer').textContent = (rt / 1000).toFixed(2) + '초';
-  if (listenOnly) { $('chord').className = 'chord'; $('chord').textContent = c.name; }
-  const why = `${c.name}의 ♭9 = ${c.b9} → 그룹 ${c.group} (${GROUP_NOTES[c.group]})`;
-  const fb = $('fb');
-  let delay;
-  if (ok && fast) { fb.className = 'fb ok'; fb.textContent = `정답 · ${(rt / 1000).toFixed(2)}초`; delay = 450; }
-  else if (ok) { fb.className = 'fb slow'; fb.textContent = `정답이지만 느림 · ${(rt / 1000).toFixed(2)}초 — ${why}`; delay = 1300; }
-  else { fb.className = 'fb bad'; fb.textContent = `오답 (${g}) — ${why}`; delay = 2200; }
-  $('score').textContent = `정답 ${results.filter(r => r.ok).length}`;
-  setTimeout(() => { idx++; next(); }, delay);
+/* ---------- step 1: group ---------- */
+function next() {
+  clearTimeout(advanceTimer);
+  $('nextRow').classList.add('hidden');
+  if (idx >= deck.length) return finish();
+  cur = { c: deck[idx] };
+  const c = cur.c;
+  $('prog').textContent = `${idx + 1} / ${deck.length}`;
+  updateScore();
+  $('tag1').classList.add('on'); $('tag2').classList.remove('on');
+  $('groupPanel').classList.remove('hidden'); $('notePanel').classList.add('hidden');
+  document.querySelectorAll('#groupPanel button').forEach(b => { b.disabled = false; b.classList.remove('pick'); });
+  $('fb').className = 'fb idle';
+  $('fb').textContent = listenOnly ? '듣고 그룹을 고르세요.' : '그룹을 고르세요.';
+  resetTimerUI();
+  const chordEl = $('chord');
+  phase = 'wait';
+  if (listenOnly) {
+    chordEl.className = 'chord listen'; chordEl.textContent = '듣는 중…';
+    speak(c.speak, () => { if (cur && cur.c === c && phase === 'wait') { chordEl.textContent = '?'; phase = 'g'; startTimer(T1); } });
+  } else {
+    chordEl.className = 'chord'; chordEl.textContent = c.name;
+    if (voiceOn) speak(c.speak);
+    requestAnimationFrame(() => { phase = 'g'; startTimer(T1); });
+  }
 }
 
+function answerGroup(g) {
+  if (phase !== 'g') return;
+  phase = 'wait';
+  const rt = stopTimer();
+  const c = cur.c;
+  cur.gAns = g; cur.gOk = g === c.group; cur.gRt = rt;
+  document.querySelectorAll('#groupPanel button').forEach(b => { b.disabled = true; if (b.dataset.g === g) b.classList.add('pick'); });
+  $('timer').textContent = fmt(rt);
+  if (listenOnly) { $('chord').className = 'chord'; $('chord').textContent = c.name; }
+  const fast = rt <= T1;
+  const why = `${c.name}의 ♭9 = ${c.b9} → 그룹 ${c.group}`;
+  const fb = $('fb');
+  let delay;
+  if (TWO) {
+    // keep the ② notes hidden in feedback: only say which group
+    if (cur.gOk && fast) { fb.className = 'fb ok'; fb.textContent = `정답 · ${fmt(rt)}`; delay = 450; }
+    else if (cur.gOk) { fb.className = 'fb slow'; fb.textContent = `정답이지만 느림 · ${fmt(rt)} — ${why}`; delay = 1100; }
+    else { fb.className = 'fb bad'; fb.textContent = `오답 (${g}) — ${why}`; delay = 1800; }
+    advanceTimer = setTimeout(stepNotes, delay);
+  } else {
+    const deg = `<span class="deg">${c.name} → ${c.degText}</span>`;
+    if (cur.gOk && fast) { fb.className = 'fb ok'; fb.innerHTML = `정답 · ${fmt(rt)}${deg}`; delay = 900; }
+    else if (cur.gOk) { fb.className = 'fb slow'; fb.innerHTML = `정답이지만 느림 · ${fmt(rt)} — ${why}${deg}`; delay = 1600; }
+    else { fb.className = 'fb bad'; fb.innerHTML = `오답 (${g}) — ${why}${deg}`; delay = 2400; }
+    results.push(cur); updateScore();
+    advanceTimer = setTimeout(() => { idx++; next(); }, delay);
+  }
+}
+
+/* ---------- step 2: four notes ---------- */
+function stepNotes() {
+  const c = cur.c;
+  picked = new Set();
+  $('tag1').classList.remove('on'); $('tag2').classList.add('on');
+  $('groupPanel').classList.add('hidden'); $('notePanel').classList.remove('hidden');
+  buildNoteButtons();   // restore labels changed by the previous reveal
+  $('chord').className = 'chord small'; $('chord').textContent = c.name;
+  $('fb').className = 'fb idle';
+  $('fb').textContent = `${c.name}의 단3도 패턴 네 음(3 · 5 · ♭7 · ♭9)을 고르세요. (0/4)`;
+  resetTimerUI();
+  requestAnimationFrame(() => { phase = 'n'; startTimer(T2); });
+}
+
+function toggleNote(pc, btn) {
+  if (phase !== 'n') return;
+  if (picked.has(pc)) { picked.delete(pc); btn.classList.remove('sel'); }
+  else { picked.add(pc); btn.classList.add('sel'); }
+  $('fb').textContent = `${cur.c.name}의 단3도 패턴 네 음(3 · 5 · ♭7 · ♭9)을 고르세요. (${picked.size}/4)`;
+  if (picked.size === 4) gradeNotes();
+}
+
+function gradeNotes() {
+  phase = 'wait';
+  const rt = stopTimer();
+  const c = cur.c;
+  const correct = new Set(GROUP_PCS[c.group]);
+  const wrong = [...picked].filter(p => !correct.has(p));
+  cur.nOk = wrong.length === 0; cur.nRt = rt; cur.nWrong = wrong;
+  const degByPc = Object.fromEntries(c.degs.map(d => [d.pc, d]));
+  $('notePanel').querySelectorAll('button').forEach(b => {
+    const pc = +b.dataset.pc;
+    b.disabled = true; b.classList.remove('sel');
+    if (correct.has(pc)) {
+      b.classList.add(picked.has(pc) ? 'right' : 'missed');
+      const d = degByPc[pc];
+      b.innerHTML = `${d.name}<small>${d.deg}</small>`;
+    } else if (picked.has(pc)) b.classList.add('wrong');
+  });
+  $('timer').textContent = fmt(rt);
+  const fast = rt <= T2;
+  const perfect = cur.gOk && cur.gRt <= T1 && cur.nOk && fast;
+  const deg = `<span class="deg">${c.name} → ${c.degText} · 그룹 ${c.group}</span>`;
+  const fb = $('fb');
+  if (cur.nOk && fast) { fb.className = 'fb ok'; fb.innerHTML = `네 음 정답 · ${fmt(rt)}${deg}`; }
+  else if (cur.nOk) { fb.className = 'fb slow'; fb.innerHTML = `네 음 정답이지만 느림 · ${fmt(rt)}${deg}`; }
+  else { fb.className = 'fb bad'; fb.innerHTML = `틀린 음 ${wrong.length}개 (점선 = 놓친 정답)${deg}`; }
+  results.push(cur); updateScore();
+  if (perfect) advanceTimer = setTimeout(() => { idx++; next(); }, 1200);
+  else $('nextRow').classList.remove('hidden');   // let the user study the mapping, then continue
+}
+
+function updateScore() {
+  const done = results.length;
+  if (!TWO) { $('score').textContent = `정답 ${results.filter(r => r.gOk).length}`; return; }
+  $('score').textContent = `그룹 ${results.filter(r => r.gOk).length} · 네 음 ${results.filter(r => r.nOk).length}`;
+}
+
+/* ---------- result ---------- */
+function isPerfect(r) { return r.gOk && r.gRt <= T1 && (!TWO || (r.nOk && r.nRt <= T2)); }
 function finish() {
+  phase = 'idle';
   show('result');
   const total = results.length;
-  const correct = results.filter(r => r.ok);
-  const fastOk = correct.filter(r => r.rt <= TARGET);
-  const avg = correct.length ? correct.reduce((s, r) => s + r.rt, 0) / correct.length : 0;
-  $('rAcc').textContent = `${correct.length}/${total}`;
-  $('rAvg').textContent = correct.length ? (avg / 1000).toFixed(2) + '초' : '-';
-  $('rFast').textContent = `${fastOk.length}/${total}`;
-  $('rFastLabel').textContent = `${CFG.target.toFixed(1)}초 이내 정답`;
-  const pass = fastOk.length === total;
+  const gOk = results.filter(r => r.gOk);
+  const gAvg = gOk.length ? gOk.reduce((s, r) => s + r.gRt, 0) / gOk.length : 0;
+  let stats = `<div class="stat"><b>${gOk.length}/${total}</b><span>그룹 정답</span></div>`
+            + `<div class="stat"><b>${gOk.length ? fmt(gAvg) : '-'}</b><span>그룹 평균 (목표 ${CFG.target.toFixed(1)}초)</span></div>`;
+  let avgAll = gAvg;
+  if (TWO) {
+    const nOk = results.filter(r => r.nOk);
+    const nAvg = nOk.length ? nOk.reduce((s, r) => s + r.nRt, 0) / nOk.length : 0;
+    stats += `<div class="stat"><b>${nOk.length}/${total}</b><span>네 음 정답</span></div>`
+           + `<div class="stat"><b>${nOk.length ? fmt(nAvg) : '-'}</b><span>네 음 평균 (목표 ${CFG.target2.toFixed(1)}초)</span></div>`;
+    avgAll = gAvg + nAvg;
+  }
+  $('statsBox').innerHTML = stats;
+  const perfect = results.filter(isPerfect).length;
   const passEl = $('rPass');
+  const pass = perfect === total;
   passEl.className = 'pass ' + (pass ? 't-ok' : 't-slow');
-  passEl.textContent = pass ? `통과! 모든 코드를 ${CFG.target.toFixed(1)}초 안에 맞혔습니다.`
-                            : `통과 기준: 전부 정답 + 모두 ${CFG.target.toFixed(1)}초 이내 (남은 코드 ${total - fastOk.length}개)`;
-  const rows = results.slice().sort((a, b) => (a.ok === b.ok ? b.rt - a.rt : a.ok ? 1 : -1));
+  passEl.textContent = pass ? '통과! 모든 코드를 정답 + 목표 시간 안에 해결했습니다.'
+    : `통과 기준: 모든 코드 정답 + 목표 시간 이내 (완벽 ${perfect}/${total})`;
+
+  $('rHead').innerHTML = TWO
+    ? '<tr><th>코드</th><th>그룹</th><th>①</th><th>네 음 (3 · 5 · ♭7 · ♭9)</th><th>②</th><th></th></tr>'
+    : '<tr><th>코드</th><th>정답</th><th>내 답</th><th>시간</th><th>네 음</th><th></th></tr>';
+  const score = r => (isPerfect(r) ? 0 : 1) * 1e6 + (r.gOk ? 0 : 5e5) + (TWO && !r.nOk ? 5e5 : 0) + r.gRt + (r.nRt || 0);
+  const rows = results.slice().sort((a, b) => score(b) - score(a));
+  const tg = (ok, rt, T) => !ok ? '<span class="tag t-bad">오답</span>' : rt > T ? '<span class="tag t-slow">느림</span>' : '<span class="tag t-ok">OK</span>';
   $('rRows').innerHTML = rows.map(r => {
-    const tag = !r.ok ? '<span class="tag t-bad">오답</span>' : r.rt > TARGET ? '<span class="tag t-slow">느림</span>' : '<span class="tag t-ok">OK</span>';
-    return `<tr><td><b>${r.c.name}</b></td><td>${r.c.group}</td><td>${r.ans}</td><td>${(r.rt / 1000).toFixed(2)}초</td><td>${tag}</td></tr>`;
+    const c = r.c;
+    if (TWO) {
+      return `<tr><td><b>${c.name}</b></td><td>${c.group}${r.gOk ? '' : ` <span style="color:var(--bad)">(${r.gAns})</span>`}</td>`
+        + `<td>${fmt(r.gRt)} ${tg(r.gOk, r.gRt, T1)}</td><td>${c.degs.map(d => d.name).join(' ')}</td>`
+        + `<td>${fmt(r.nRt)} ${tg(r.nOk, r.nRt, T2)}</td><td>${isPerfect(r) ? '<span class="tag t-ok">완벽</span>' : ''}</td></tr>`;
+    }
+    return `<tr><td><b>${c.name}</b></td><td>${c.group}</td><td>${r.gAns}</td><td>${fmt(r.gRt)}</td>`
+      + `<td>${c.degs.map(d => d.name).join(' ')}</td><td>${tg(r.gOk, r.gRt, T1)}</td></tr>`;
   }).join('');
-  lastRetry = [...new Set(results.filter(r => !r.ok || r.rt > TARGET).map(r => r.c.pc))];
+  lastRetry = [...new Set(results.filter(r => !isPerfect(r)).map(r => r.c.pc))];
   $('retryBtn').classList.toggle('hidden', lastRetry.length === 0);
-  saveBest(correct.length, total, avg);
+  saveBest(perfect, total, avgAll);
 }
 
 /* ---------- best record (per settings) ---------- */
-function bestKey() { return `${CFG.mode === 'round' ? '12코드' : CFG.count + '문제'}${listenOnly ? '·듣기' : ''}`; }
+function bestKey() { return `${TWO ? '2단계' : '그룹'}·${CFG.mode === 'round' ? '12코드' : CFG.count + '문제'}${listenOnly ? '·듣기' : ''}`; }
 function loadBest() {
   try { const all = JSON.parse(localStorage.getItem('dim7drill_best') || '{}'); const b = all[bestKey()]; return b ? { ...b, key: bestKey() } : null; }
   catch (e) { return null; }
@@ -296,21 +451,26 @@ function saveBest(correct, total, avg) {
     const k = bestKey(), b = all[k];
     const better = !b || correct / total > b.correct / b.total || (correct / total === b.correct / b.total && avg < b.avg);
     if (better) { all[k] = { correct, total, avg }; localStorage.setItem('dim7drill_best', JSON.stringify(all)); }
-  } catch (e) { /* storage unavailable: ignore */ }
+  } catch (e) { /* storage unavailable */ }
 }
 
 /* ---------- events ---------- */
-let retryRound = false;
 $('startBtn').onclick = () => { retryRound = false; start(); };
 $('againBtn').onclick = () => { retryRound = false; start(); };
 $('retryBtn').onclick = () => { retryRound = true; start(lastRetry); };
-document.querySelectorAll('.btns button').forEach(b => b.onclick = () => answer(b.dataset.g));
+$('nextBtn').onclick = () => { if (phase === 'wait' && !$('nextRow').classList.contains('hidden')) { idx++; next(); } };
+document.querySelectorAll('#groupPanel button').forEach(b => b.onclick = () => answerGroup(b.dataset.g));
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   const map = { a: 'A', b: 'B', c: 'C', '1': 'A', '2': 'B', '3': 'C' };
-  if (!$('quiz').classList.contains('hidden') && map[k]) { e.preventDefault(); answer(map[k]); return; }
-  if ((k === ' ' || k === 'enter') && !$('start').classList.contains('hidden')) { e.preventDefault(); $('startBtn').click(); }
-  else if ((k === ' ' || k === 'enter') && !$('result').classList.contains('hidden')) { e.preventDefault(); $('againBtn').click(); }
+  const isGo = k === ' ' || k === 'enter';
+  if (!$('quiz').classList.contains('hidden')) {
+    if (phase === 'g' && map[k]) { e.preventDefault(); answerGroup(map[k]); }
+    else if (isGo && !$('nextRow').classList.contains('hidden')) { e.preventDefault(); $('nextBtn').click(); }
+    return;
+  }
+  if (isGo && !$('start').classList.contains('hidden')) { e.preventDefault(); $('startBtn').click(); }
+  else if (isGo && !$('result').classList.contains('hidden')) { e.preventDefault(); $('againBtn').click(); }
 });
 
 initStart();
